@@ -281,6 +281,7 @@ function buildPopup(p){
     +'<div style="margin-bottom:10px"></div>'
     +'<div class="popup-sec-title">연대 · 인물 · 사건</div>'
     +evHTML
+    +`<div class="popup-materials no-print" data-subject-type="place" data-subject-id="${p.id}">자료 불러오는 중…</div>`
     +'<button class="no-print" onclick="printPopupContent(this)" style="width:100%;margin-top:10px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,0.06);color:var(--muted);cursor:pointer;font-family:inherit;font-size:calc(10px * var(--ui-zoom));font-weight:600">🖨 인쇄 / PDF로 저장</button>'
     +'</div>';
 }
@@ -721,6 +722,7 @@ function buildPopupAll(p) {
       +'<div style="margin-bottom:10px"></div>'
       +'<div class="popup-sec-title">연대 · 인물 · 사건</div>'
       +evHTML
+      +`<div class="popup-materials no-print" data-subject-type="person" data-subject-id="${p.map}">자료 불러오는 중…</div>`
       +'<button class="no-print" onclick="printPopupContent(this)" style="width:100%;margin-top:10px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,0.06);color:var(--muted);cursor:pointer;font-family:inherit;font-size:calc(10px * var(--ui-zoom));font-weight:600">🖨 인쇄 / PDF로 저장</button>'
       +'</div>';
   }

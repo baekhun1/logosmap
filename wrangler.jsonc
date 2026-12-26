@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "logosmap",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    // vite build 결과물 — API 라우트에 안 걸리는 요청은 전부 여기서 정적으로 서빙됨
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // 중요: 이게 없으면 "탐색(navigation)처럼 보이는" 요청(예: <iframe src="/api/...">)은
+    // 애셋 레이어가 Worker보다 먼저 가로채서 SPA 폴백(index.html)을 돌려준다 — fetch()로 보낸
+    // /api 호출은 영향받지 않아 멀쩡해 보이므로 실제로 겪기 전까진 알아채기 어려운 함정이었다.
+    // /api/*는 언제나 Worker(이 레포의 worker/index.js)로 먼저 보내도록 명시한다.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "logosmap-db",
+      // `npx wrangler d1 create logosmap-db` 실행 후 출력되는 database_id로 반드시 교체할 것.
+      // (SETUP.md / README의 "Cloudflare 수동 설정" 섹션 참고)
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MATERIALS_BUCKET",
+      // `npx wrangler r2 bucket create logosmap-materials` 로 미리 만들어둘 것.
+      "bucket_name": "logosmap-materials"
+    }
+  ]
+}

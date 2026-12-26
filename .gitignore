@@ -222,3 +222,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/
+
+# 위쪽 23번째 줄 "lib/" 규칙(Python 템플릿)이 디렉터리 깊이 상관없이 매칭되어
+# worker/lib/도 같이 무시해버린다 — Cloudflare Worker 백엔드 코드라 반드시 추적해야 해서
+# 맨 마지막(최종 우선순위)에 되돌린다.
+!worker/lib/
+!worker/lib/**
