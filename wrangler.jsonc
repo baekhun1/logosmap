@@ -22,7 +22,7 @@
       "database_name": "logosmap-db",
       // `npx wrangler d1 create logosmap-db` 실행 후 출력되는 database_id로 반드시 교체할 것.
       // (SETUP.md / README의 "Cloudflare 수동 설정" 섹션 참고)
-      "database_id": "de4526d9-f935-47ca-b7b6-2c558cc8d4d4"
+      "database_id": "de4526d9-f935-47ca-b7b6-2c558cc8dd4d"
     }
   ],
   "r2_buckets": [
