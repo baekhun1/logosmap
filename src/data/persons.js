@@ -156,6 +156,7 @@ const ERA_PERSONS = {
   kingdom:   ['saul','jonathan','goliath','michal','abner','david','abigail','uriah','bathsheba','nathan_prophet','absalom','joab','mephibosheth','solomon','nabal','doeg','ahithophel','amnon_tamar','adonijah'],
   divided:   ['rehoboam','jeroboam','ahab','jezebel','elijah','elisha','naaman_person','jehu_person','athaliah','joel_prophet','jonah','hosea_prophet','amos_person','isaiah','micah_prophet','hezekiah','manasseh_king','josiah_person','zephaniah_prophet','nahum_prophet','habakkuk_prophet','jeremiah','obadiah_prophet','asa_king','jehoshaphat','joash_king','jehoiada','uzziah','ahaz_king','omri','micaiah_prophet','sennacherib','gehazi','zedekiah','jehoiakim','jehoiachin','huldah','baruch'],
   exile:     ['daniel','shadrach_meshach_abednego','nebuchadnezzar','belshazzar','ezekiel','cyrus','zerubbabel','zechariah_prophet','haggai','mordecai','esther','ezra','nehemiah','malachi','haman','darius_mede'],
+  outside:   []   // 지명 전용 분류 (소속 인물 없음)
 };
 
 const REGION_PERSONS = {

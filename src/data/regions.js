@@ -1,4 +1,4 @@
-// 시대·지역권(구약 6개, 신약 7개) 정의와 지도별 지역 매핑.
+// 시대·지역권(구약 7개, 신약 7개) 정의와 지도별 지역 매핑.
 
 const REGIONS = {
   patriarch: { label:"창조·족장시대",       color:"#5b9bd4", testament:"ot" },
@@ -7,6 +7,7 @@ const REGIONS = {
   kingdom:   { label:"통일왕국시대",        color:"#c44a6a", testament:"ot" },
   divided:   { label:"분열왕국시대",        color:"#9b7fd4", testament:"ot" },
   exile:     { label:"포로기·귀환기",       color:"#e05c5c", testament:"ot" },
+  outside:   { label:"이스라엘 외부",       color:"#8a7a6a", testament:"ot" },
   galilee:   { label:"갈릴리권",            color:"#4a9edd", testament:"nt" },
   judea:     { label:"유대·예루살렘권",     color:"#e05c5c", testament:"nt" },
   samaria:   { label:"사마리아권",          color:"#d4954a", testament:"nt" },

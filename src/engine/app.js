@@ -14,6 +14,8 @@ import { ROUTES } from '../data/routes.js';
 import { MAP_COLORS, MAP_LABELS, ERA_PERSONS, REGION_PERSONS, NT_PERSON_MAPS, PERSON_TAB_COLORS } from '../data/persons.js';
 import { PERSON_TABS } from '../data/person-tabs.js';
 import { OT_NT_LINKS, NT_OT_LINKS, EVENT_XREFS, XREF_BY_PLACE, findEventXrefs, ALL_XREFS } from '../data/xrefs.js';
+import { refLinksHTML } from './bible-refs.js';
+import { parseYear, eventYearCompare, dedupeEvents } from './events.js';
 
 // 원본에서 같은 <script> 블록 안에서 TILES보다 앞서 선언되어 있던 앱 상태.
 // (원본 라인: let currentFilter=...; let expandedEras={}; let xrefViewMode=false;
@@ -125,51 +127,6 @@ function commentaryHTML(e){
     +'background:linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.015));'
     +'border-left:2px solid var(--accent);border-radius:0 5px 5px 0">'+rows+'</div>';
 }
-// ── 성경구절 확인 · 원어(히브리어/헬라어) 연결 ──────────────────────────
-// 팝업의 각 사건 하단에 "성경 본문 보기"(개역한글, bible.com)와
-// "원어 보기"(히브리어/헬라어 대조, biblehub.com interlinear) 버튼을 붙여준다.
-const KOREAN_BOOKS = {
-  창:{code:'GEN',blb:'genesis'}, 출:{code:'EXO',blb:'exodus'}, 레:{code:'LEV',blb:'leviticus'},
-  민:{code:'NUM',blb:'numbers'}, 신:{code:'DEU',blb:'deuteronomy'}, 수:{code:'JOS',blb:'joshua'},
-  삿:{code:'JDG',blb:'judges'}, 룻:{code:'RUT',blb:'ruth'}, 룻기:{code:'RUT',blb:'ruth'},
-  삼상:{code:'1SA',blb:'1_samuel'}, 삼하:{code:'2SA',blb:'2_samuel'},
-  왕상:{code:'1KI',blb:'1_kings'}, 왕하:{code:'2KI',blb:'2_kings'},
-  대상:{code:'1CH',blb:'1_chronicles'}, 대하:{code:'2CH',blb:'2_chronicles'},
-  스:{code:'EZR',blb:'ezra'}, 에스라:{code:'EZR',blb:'ezra'}, 느:{code:'NEH',blb:'nehemiah'},
-  에:{code:'EST',blb:'esther'}, 욥:{code:'JOB',blb:'job'}, 시:{code:'PSA',blb:'psalms'},
-  잠:{code:'PRO',blb:'proverbs'}, 전:{code:'ECC',blb:'ecclesiastes'}, 아:{code:'SNG',blb:'song_of_solomon'},
-  사:{code:'ISA',blb:'isaiah'}, 렘:{code:'JER',blb:'jeremiah'}, 애:{code:'LAM',blb:'lamentations'},
-  겔:{code:'EZK',blb:'ezekiel'}, 단:{code:'DAN',blb:'daniel'}, 호:{code:'HOS',blb:'hosea'},
-  욜:{code:'JOL',blb:'joel'}, 암:{code:'AMO',blb:'amos'}, 옵:{code:'OBA',blb:'obadiah'},
-  욘:{code:'JON',blb:'jonah'}, 미:{code:'MIC',blb:'micah'}, 나:{code:'NAM',blb:'nahum'},
-  합:{code:'HAB',blb:'habakkuk'}, 습:{code:'ZEP',blb:'zephaniah'}, 학:{code:'HAG',blb:'haggai'},
-  슥:{code:'ZEC',blb:'zechariah'}, 말:{code:'MAL',blb:'malachi'},
-  마:{code:'MAT',blb:'matthew'}, 막:{code:'MRK',blb:'mark'}, 눅:{code:'LUK',blb:'luke'},
-  요:{code:'JHN',blb:'john'}, 행:{code:'ACT',blb:'acts'}, 롬:{code:'ROM',blb:'romans'},
-  고전:{code:'1CO',blb:'1_corinthians'}, 고후:{code:'2CO',blb:'2_corinthians'}, 갈:{code:'GAL',blb:'galatians'},
-  엡:{code:'EPH',blb:'ephesians'}, 빌:{code:'PHP',blb:'philippians'}, 골:{code:'COL',blb:'colossians'},
-  살전:{code:'1TH',blb:'1_thessalonians'}, 살후:{code:'2TH',blb:'2_thessalonians'},
-  딤전:{code:'1TI',blb:'1_timothy'}, 딤후:{code:'2TI',blb:'2_timothy'}, 딛:{code:'TIT',blb:'titus'},
-  몬:{code:'PHM',blb:'philemon'}, 히:{code:'HEB',blb:'hebrews'}, 약:{code:'JAS',blb:'james'},
-  벧전:{code:'1PE',blb:'1_peter'}, 벧후:{code:'2PE',blb:'2_peter'},
-  요일:{code:'1JN',blb:'1_john'}, 요이:{code:'2JN',blb:'2_john'}, 요삼:{code:'3JN',blb:'3_john'},
-  유:{code:'JUD',blb:'jude'}, 계:{code:'REV',blb:'revelation'}
-};
-function bibleLinksHTML(ref) {
-  if (!ref) return '';
-  const m = ref.match(/^([가-힣]+)\s*(\d+)(?:\s*[:장]\s*(\d+))?/);
-  if (!m) return '';
-  const book = KOREAN_BOOKS[m[1]];
-  if (!book) return '';
-  const chap = m[2], verse = m[3] || '1';
-  const bibleUrl = `https://www.bible.com/ko/bible/88/${book.code}.${chap}.${verse}.KRV`;
-  const origUrl = `https://biblehub.com/interlinear/${book.blb}/${chap}-${verse}.htm`;
-  return '<div style="display:flex;gap:5px;margin-top:4px">'
-    + `<a href="${bibleUrl}" target="_blank" rel="noopener" style="flex:1;text-align:center;font-size:calc(9px * var(--ui-zoom));padding:3px 6px;border-radius:5px;border:1px solid #4a9edd55;background:#4a9edd14;color:#4a9edd;text-decoration:none;font-family:inherit;white-space:nowrap">📖 본문 보기</a>`
-    + `<a href="${origUrl}" target="_blank" rel="noopener" style="flex:1;text-align:center;font-size:calc(9px * var(--ui-zoom));padding:3px 6px;border-radius:5px;border:1px solid #c8a84a55;background:#c8a84a14;color:#c8a84a;text-decoration:none;font-family:inherit;white-space:nowrap">🔤 원어 보기</a>`
-    + '</div>';
-}
-
 // ── 인쇄 / PDF 저장 ──────────────────────────────────────────────
 // 팝업 내용을 깔끔한 흑백 인쇄용 문서로 새 창에 열고 인쇄 대화상자를 띄운다.
 // 사용자가 그 대화상자에서 "PDF로 저장"을 선택하면 PDF로도 저장된다.
@@ -260,7 +217,7 @@ function buildPopup(p){
     +commentaryHTML(e)
     +xrefHTML
     +'<div class="popup-ref">'+e.ref+'</div>'
-    +bibleLinksHTML(e.ref)
+    +refLinksHTML(e.ref)
     +'</div></div>';
   }).join('');
   // 구약↔신약 연결 섹션 생성
@@ -362,16 +319,6 @@ function filterJourneyRegion(rk) {
   renderAll();
 }
 
-// ── 연대 문자열에서 정렬 가능한 연도 추출 (BC는 음수, AD는 양수) ──
-function parseYear(t) {
-  if (!t) return null;
-  const bc = t.match(/BC\s*(\d+)/);
-  if (bc) return -parseInt(bc[1], 10);
-  const ad = t.match(/AD\s*(\d+)/);
-  if (ad) return parseInt(ad[1], 10);
-  return null;
-}
-
 // ── 지명에서 시대별 수식어(괄호·병기)를 뗀 "기본 지명" 추출 ──
 function baseNameOf(n) {
   return (n||'').replace(/\s*[(（][^)）]*[)）]/g, '').trim().split('·')[0].trim();
@@ -414,19 +361,11 @@ function getMergedPlaces(list) {
   return clusters.map(c => mergeItems(c.items));
 }
 
-function eventYearCompare(a, b) {
-  const ya = parseYear(a.time), yb = parseYear(b.time);
-  if (ya !== null && yb !== null) return ya - yb;
-  if (ya !== null) return -1;
-  if (yb !== null) return 1;
-  return 0;
-}
-
 function mergeItems(items) {
     if (items.length === 1) {
       const it = items[0];
       // 단일 지명도 사건을 연대순 정렬 (원본 훼손 없이 복사본 반환)
-      return Object.assign({}, it, { events: (it.events||[]).slice().sort(eventYearCompare) });
+      return Object.assign({}, it, { events: dedupeEvents((it.events||[]).slice().sort(eventYearCompare)) });
     }
     const events = [];
     items.forEach(it => it.events.forEach(e => events.push(Object.assign({}, e, {__src: e.__src || it.name}))));
@@ -458,7 +397,7 @@ function mergeItems(items) {
       region: items[0].region,
       lat: items[0].lat, lng: items[0].lng,
       geo: items[0].geo,
-      events
+      events: dedupeEvents(events)
     };
 }
 
@@ -575,7 +514,9 @@ function renderLegend() {
       <div class="legend-item" onclick="filterRegion('${key}',null)" style="display:flex;align-items:center;">
         <div class="legend-dot" style="background:${r.color}${act?`;box-shadow:0 0 5px ${r.color}`:''}"></div>
         <span class="legend-label" style="${act?`color:${r.color};font-weight:600`:''}">${r.label}</span>
-        <span class="legend-count" title="이 시대(권역)에 등록된 인물 수">${persons.length}명</span>
+        ${persons.length
+          ? `<span class="legend-count" title="이 시대(권역)에 등록된 인물 수">${persons.length}명</span>`
+          : `<span class="legend-count" title="이 분류에 등록된 지명 수">${PLACES.filter(q=>q.region===key).length}곳</span>`}
         ${arrow}
       </div>
       ${personsHtml}
@@ -762,7 +703,7 @@ function buildPopupAll(p) {
         +commentaryHTML(e)
         +xrefHTML
         +'<div style="font-size:calc(10px * var(--ui-zoom));color:var(--accent);margin-top:3px">📖 '+(e.ref||'')+'</div>'
-        +bibleLinksHTML(e.ref)
+        +refLinksHTML(e.ref)
         +'</div>';
     }).join('');
     return '<div class="popup-wrap">'

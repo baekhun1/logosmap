@@ -13,13 +13,15 @@ index.html              # 슬림 셸 — 헤더/사이드바/지도 컨테이너
 src/
   main.js                # 진입점 (초기화 순서를 명시적으로 제어)
   data/                   # 콘텐츠 데이터 (ES 모듈) — 여기만 늘리면 지명/인물이 늘어남
-    places.js               # 지명 156개
+    places.js               # 지명 172개
     journeys.js              # 인물 여정 지점 490개
     persons.js                # 인물 색상·라벨·시대/지역 인덱스
     person-tabs.js             # 상단 인물 탭(이모지+이름) — 탭 UI를 동적 생성하는 데이터
     regions.js, routes.js, xrefs.js
   engine/
     app.js                  # 지도 렌더링 + 검색/필터/팝업/탭전환 UI 로직
+    events.js               # 사건 연대 정렬 + 중복 사건 통합
+    bible-refs.js           # 성경 구절 해석 + 본문·원어 보기 링크
   ui/
     tabs.js                  # 인물 탭 버튼 동적 생성
     header-sync.js, text-zoom.js, pinch-zoom.js, wheel-zoom.js
