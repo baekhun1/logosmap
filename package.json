@@ -7,12 +7,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "vite build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 execute logosmap-db --local --file=migrations/0001_init.sql",
+    "db:migrate:remote": "wrangler d1 execute logosmap-db --remote --file=migrations/0001_init.sql"
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
-    "vite": "^8.2.1"
+    "vite": "^8.2.1",
+    "wrangler": "^4.177.0"
   }
 }

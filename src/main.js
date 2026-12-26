@@ -33,6 +33,17 @@ async function boot() {
   //    하므로 app.js 로드 이후에 실행.
   const { initSidebarToggle } = await import('./ui/sidebar-toggle.js');
   initSidebarToggle();
+
+  // 8) 회원가입/로그인 상태 위젯, 공지사항, 팝업 안 자료(PDF) 목록 — 전부 app.js의
+  //    map/window.selectPlace에 기대지 않는 독립 기능이라 순서 제약이 느슨하다.
+  const { initAuth } = await import('./ui/auth.js');
+  initAuth(document.getElementById('authWidget'));
+
+  const { initNotices } = await import('./ui/notices.js');
+  initNotices(document.getElementById('noticesBtn'));
+
+  const { initMaterialsPanel } = await import('./ui/materials-panel.js');
+  initMaterialsPanel();
 }
 
 boot();

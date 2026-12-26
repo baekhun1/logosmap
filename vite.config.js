@@ -6,6 +6,11 @@ export default defineConfig({
   // 빈 배열이라도 반드시 필요: Cloudflare 배포(wrangler)가 최초 배포 시 이 배열에
   // 자체 Vite 플러그인을 자동으로 주입한다. 배열 자체가 없으면 그 자동 설정이
   // "Cannot modify Vite config: could not find a valid plugins array" 로 실패한다.
+  //
+  // (@cloudflare/vite-plugin으로 Worker까지 한 번에 돌리는 방법도 시도해봤지만, 최신 버전이
+  //  빌드 출력 위치를 dist/ 대신 .cloudflare/output/... 으로 바꿔버려서 지금 Cloudflare
+  //  대시보드에 이미 설정된 배포 명령(wrangler deploy, dist 기준)과 어긋난다. 라이브 배포가
+  //  걸린 부분이라 안전하게 이 방식은 쓰지 않는다 — Worker 로컬 테스트는 `wrangler dev`로.)
   plugins: [],
   build: {
     outDir: 'dist',
