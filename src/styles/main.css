@@ -207,7 +207,7 @@ body.tile-dark .leaflet-tile{filter:brightness(0.72) saturate(0.65) hue-rotate(2
   /* 플로팅 UI가 좁은 화면에서 서로 겹치지 않도록 축소·재배치 */
   .tile-toggle{right:8px;top:calc(var(--header-h,80px) + 6px);gap:3px;}
   .tile-btn{padding:6px 9px;font-size:10px;}
-  .stats{right:54px;bottom:12px;}
+  .stats{right:54px;bottom:20px;}
   .stat-chip{font-size:9px;padding:3px 8px;}
 
   /* 터치 타겟 확대 (최소 44px 권장 기준에 근접하게) */
